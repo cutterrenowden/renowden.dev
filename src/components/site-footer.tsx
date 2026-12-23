@@ -8,7 +8,7 @@ export function SiteFooter() {
     <footer className="border-t border-rule">
       <div className="mx-auto flex max-w-[1800px] flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between md:px-10 md:py-12">
         <p className="label text-ink-faint">
-          © {new Date().getFullYear()} Cutter Renowden
+          © {new Date().getFullYear()}
         </p>
         <ul className="flex gap-8">
           <li>
