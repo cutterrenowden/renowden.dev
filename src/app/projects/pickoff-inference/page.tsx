@@ -134,7 +134,8 @@ export default function PickoffInferencePage() {
                 alt="Left: Skeleton extraction. Right: Quality control breakdown."
                 width={1663}
                 height={782}
-                quality={90}
+                priority
+                unoptimized
                 className="h-auto w-full"
               />
             </div>
@@ -264,7 +265,8 @@ export default function PickoffInferencePage() {
             alt="(a) Sequential detection vs. strongest single feature. (b) Adaptation to unseen pitchers."
             width={3060}
             height={1005}
-            quality={90}
+            loading="eager"
+            unoptimized
             className="h-auto w-full"
           />
         </div>
@@ -296,7 +298,8 @@ export default function PickoffInferencePage() {
             alt="(a) Starter tells before peak. (b) Posterior variance breakdown. (c) David Peterson lead knee lift and predicted pickoff odds on the test set."
             width={3540}
             height={840}
-            quality={90}
+            loading="eager"
+            unoptimized
             className="h-auto w-full"
           />
         </div>

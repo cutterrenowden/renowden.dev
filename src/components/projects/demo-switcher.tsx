@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type DemoClip = {
   id: string;
@@ -36,7 +36,17 @@ const DEMOS: DemoClip[] = [
 
 export function DemoSwitcher() {
   const [activeId, setActiveId] = useState<string>(DEMOS[0].id);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const current = DEMOS.find((d) => d.id === activeId) ?? DEMOS[0];
+
+  function handleSelect(nextId: string) {
+    if (nextId === activeId) return;
+    const prevVideo = videoRefs.current[activeId];
+    if (prevVideo && !prevVideo.paused) {
+      prevVideo.pause();
+    }
+    setActiveId(nextId);
+  }
 
   return (
     <figure className="my-12">
@@ -50,7 +60,7 @@ export function DemoSwitcher() {
                 role="tab"
                 type="button"
                 aria-selected={selected}
-                onClick={() => setActiveId(demo.id)}
+                onClick={() => handleSelect(demo.id)}
                 className={`cursor-pointer pb-1 text-left transition-colors duration-300 ${
                   selected
                     ? "border-b border-yale text-ink"
@@ -66,17 +76,29 @@ export function DemoSwitcher() {
         <span className="text-[12px] text-ink-faint tabular-nums">{current.stat}</span>
       </div>
 
-      <div className="overflow-hidden border border-rule bg-paper-sunk">
-        <video
-          key={current.src}
-          src={current.src}
-          controls
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="block w-full"
-        />
+      <div className="relative aspect-[1280/816] w-full overflow-hidden border border-rule bg-paper-sunk">
+        {DEMOS.map((demo) => {
+          const selected = demo.id === current.id;
+          return (
+            <video
+              key={demo.id}
+              ref={(el) => {
+                videoRefs.current[demo.id] = el;
+              }}
+              src={demo.src}
+              controls
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden={!selected}
+              tabIndex={selected ? 0 : -1}
+              className={`absolute inset-0 block h-full w-full object-contain ${
+                selected ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
+              }`}
+            />
+          );
+        })}
       </div>
     </figure>
   );
