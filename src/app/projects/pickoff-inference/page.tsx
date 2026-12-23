@@ -233,7 +233,7 @@ export default function PickoffInferencePage() {
 
           <Math
             display
-            tex="r_n = P(z_n = \text{quick} \mid X_n, y_n) = \frac{\theta_{j(n),y_n}\,\mathcal{N}\!\bigl(X_n;\,\mu_n + \Phi\psi_{y_n},\,\Sigma\bigr)}{\bigl(1 - \theta_{j(n),y_n}\bigr)\,\mathcal{N}\!\bigl(X_n;\,\mu_n,\,\Sigma\bigr) + \theta_{j(n),y_n}\,\mathcal{N}\!\bigl(X_n;\,\mu_n + \Phi\psi_{y_n},\,\Sigma\bigr)}"
+            tex="r_n = P(z_n = \text{quick} \mid X_n, y_n) = \frac{\theta_{j(n),y_n}\,\mathcal{N}\!\bigl(X_n;\,\mu_n + \Phi\psi_{y_n},\,\Sigma\bigr)}{p(X_n \mid y_n)}"
           />
           <p>
             Finally, I did inference on the posterior via a Monte Carlo sampling algorithm implemented using PyMC&apos;s
