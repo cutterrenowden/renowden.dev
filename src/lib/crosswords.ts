@@ -37,7 +37,7 @@ export function getCrossword(slug: string): Puzzle | undefined {
  */
 export function shareCard(title: string, description: string, url: string): Pick<Metadata, "openGraph" | "twitter"> {
   return {
-    openGraph: { title: `${title} — Cutter Renowden`, description, url, siteName: "Cutter Renowden", type: "website" },
+    openGraph: { title: `${title} | Cutter Renowden`, description, url, siteName: "Cutter Renowden", type: "website" },
     // Title, description and image fall through from openGraph.
     twitter: { card: "summary_large_image" },
   };

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://renowden.dev"),
   title: {
     default: "Cutter Renowden",
-    template: "%s — Cutter Renowden",
+    template: "%s | Cutter Renowden",
   },
   description: "Cutter Renowden's personal site.",
   alternates: { canonical: "/photography" },

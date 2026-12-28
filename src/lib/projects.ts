@@ -48,7 +48,7 @@ export function projectShareCard(
 ): Pick<Metadata, "openGraph" | "twitter"> {
   return {
     openGraph: {
-      title: `${title} — Cutter Renowden`,
+      title: `${title} | Cutter Renowden`,
       description,
       url,
       siteName: "Cutter Renowden",
