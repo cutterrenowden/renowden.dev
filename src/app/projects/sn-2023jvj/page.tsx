@@ -92,8 +92,6 @@ export default function Supernova2023jvjPage() {
           </p>
 
           <p className="mt-4 text-[13px] leading-relaxed text-ink-faint">
-            Cutter Renowden*, Nikki Wu*, Angel Hu†, Emily Wu†, Michael Faison, Michael Warrener
-            <br />
             Journal of Emerging Investigators, Vol. 7, No. 1 · September 3, 2024
           </p>
 

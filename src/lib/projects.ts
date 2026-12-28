@@ -22,6 +22,15 @@ export const PROJECTS: Project[] = [
     paperUrl: "/projects/pickoff-inference/report.pdf",
   },
   {
+    slug: "carl",
+    title: "CARL: Collaborative Agent Reinforcement Learning",
+    shortTitle: "CARL",
+    subtitle: "Collaborative Agent Reinforcement Learning",
+    date: "2026-12-21",
+    githubUrl: "https://github.com/can2erol/CARL",
+    paperUrl: "/projects/carl/paper.pdf",
+  },
+  {
     slug: "sn-2023jvj",
     title: "Photometric analysis of Type Ia Supernova 2023jvj",
     shortTitle: "SN 2023jvj",
