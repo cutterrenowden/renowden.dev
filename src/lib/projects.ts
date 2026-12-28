@@ -6,8 +6,9 @@ export type Project = {
   shortTitle: string;
   subtitle: string;
   date: string;
-  githubUrl: string;
+  githubUrl?: string;
   paperUrl?: string;
+  doiUrl?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -19,6 +20,15 @@ export const PROJECTS: Project[] = [
     date: "2026-12-22",
     githubUrl: "https://github.com/cutterrenowden/Pickoff-Inference",
     paperUrl: "/projects/pickoff-inference/report.pdf",
+  },
+  {
+    slug: "sn-2023jvj",
+    title: "Photometric analysis of Type Ia Supernova 2023jvj",
+    shortTitle: "SN 2023jvj",
+    subtitle: "Photometric Analysis of a Type Ia Supernova",
+    date: "2024-09-03",
+    paperUrl: "/projects/sn-2023jvj/paper.pdf",
+    doiUrl: "https://doi.org/10.59720/23-312",
   },
 ];
 
