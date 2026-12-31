@@ -31,6 +31,14 @@ export const PROJECTS: Project[] = [
     paperUrl: "/projects/carl/paper.pdf",
   },
   {
+    slug: "terminal-c",
+    title: "Terminal.c: Unix Shell in C",
+    shortTitle: "Terminal.c",
+    subtitle: "Unix Shell in C",
+    date: "2025-10-12",
+    githubUrl: "https://github.com/cutterrenowden/Terminal.c",
+  },
+  {
     slug: "sn-2023jvj",
     title: "Photometric analysis of Type Ia Supernova 2023jvj",
     shortTitle: "SN 2023jvj",
