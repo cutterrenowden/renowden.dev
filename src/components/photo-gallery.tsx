@@ -1,33 +1,43 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Lightbox } from "@/components/lightbox";
 import type { Photo } from "@/lib/photos";
 
 const ALL = "All";
 
-/**
- * One photograph per beat, centred, never two on a screen, all at one weight.
- * It's how the one-at-a-time sites hang a single image in a lot of paper, run
- * as a scroll instead of a click-through.
- *
- * Every frame fits one box, and one rule sizes it at every window: the
- * smallest of the page width, max(62% of the page, 560px), and 80% of the
- * window's height times the frame's ratio. Landscapes meet the width limit
- * and portraits the height limit, so a vertical frame hangs tall instead of
- * being squeezed to a landscape's height at half the area, and every frame is
- * always seen whole. The 560px floor is what keeps a phone from getting a
- * 62% picture; it fades out on its own once 62% is wider than it, so there is
- * no breakpoint and nothing jumps. The ratio comes in per figure as a CSS
- * variable.
- */
-const BOX = "w-[min(100%,max(62%,560px),calc(80vh*var(--ratio)))]";
+type IndexedPhoto = { photo: Photo; index: number };
 
-const SIZES: Record<Photo["orientation"], string> = {
-  landscape: "(max-width: 640px) 92vw, (max-width: 950px) 560px, 58vw",
-  portrait: "(max-width: 640px) 92vw, (max-width: 950px) 560px, 40vw",
-};
+/**
+ * Greedily packs photos into full-width justified horizontal rows targeting a
+ * combined aspect ratio around `targetRatio`, preserving every photo's natural
+ * aspect ratio without cropping and avoiding a lone orphan on the final row.
+ */
+function packJustifiedRows(items: IndexedPhoto[], targetRatio = 3.2): IndexedPhoto[][] {
+  const rows: IndexedPhoto[][] = [];
+  let row: IndexedPhoto[] = [];
+  let sum = 0;
+
+  for (const item of items) {
+    const r = item.photo.width / item.photo.height;
+    row.push(item);
+    sum += r;
+    if (sum >= targetRatio) {
+      rows.push(row);
+      row = [];
+      sum = 0;
+    }
+  }
+  if (row.length > 0) {
+    if (row.length === 1 && rows.length > 0 && rows[rows.length - 1].length <= 3) {
+      rows[rows.length - 1].push(row[0]);
+    } else {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
 
 export function PhotoGallery({
   photos,
@@ -42,6 +52,11 @@ export function PhotoGallery({
   const visible = useMemo(
     () => (filter === ALL ? photos : photos.filter((p) => p.collection === filter)),
     [photos, filter]
+  );
+
+  const rows = useMemo(
+    () => packJustifiedRows(visible.map((photo, index) => ({ photo, index })), 3.2),
+    [visible]
   );
 
   // A photo's slug in the hash makes any frame in the set linkable. The hash is
@@ -72,34 +87,66 @@ export function PhotoGallery({
   return (
     <>
       {collections.length > 1 && (
-        <div className="mb-14 flex flex-wrap gap-x-8 gap-y-4 md:mb-20">
-          {[ALL, ...collections].map((name) => (
-            <button
-              key={name}
-              onClick={() => setFilter(name)}
-              data-active={filter === name}
-              className="label link-rule text-ink-faint transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
-            >
-              {name}
-            </button>
-          ))}
+        <div className="mx-auto mb-8 max-w-[1800px] px-6 md:mb-10 md:px-10">
+          <div className="flex flex-wrap gap-x-8 gap-y-4">
+            {[ALL, ...collections].map((name) => (
+              <button
+                key={name}
+                onClick={() => setFilter(name)}
+                data-active={filter === name}
+                className="label link-rule cursor-pointer text-ink-faint transition-colors duration-300 hover:text-ink data-[active=true]:text-ink"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      {visible.map((photo, index) => (
-        <Reveal
-          key={photo.slug}
-          className="flex justify-center mb-[18vh] last:mb-0 md:mb-[26vh]"
-        >
-          <Frame
-            photo={photo}
-            index={index}
-            width={BOX}
-            sizes={SIZES[photo.orientation]}
-            onOpen={() => setOpenIndex(index)}
-          />
-        </Reveal>
-      ))}
+      <div className="flex flex-col gap-1 px-1 md:gap-1.5 md:px-1.5">
+        {rows.map((row, rIdx) => (
+          <div key={rIdx} className="flex flex-col gap-1 sm:flex-row md:gap-1.5">
+            {row.map(({ photo, index }) => {
+              const title = photo.title ?? photo.collection;
+              const ratio = photo.width / photo.height;
+              return (
+                <button
+                  key={photo.slug}
+                  type="button"
+                  onClick={() => setOpenIndex(index)}
+                  aria-label={`Expand ${title ?? `plate ${index + 1}`}`}
+                  style={{
+                    flexGrow: ratio,
+                    flexBasis: 0,
+                    aspectRatio: `${photo.width} / ${photo.height}`,
+                  }}
+                  className="group relative block w-full cursor-zoom-in overflow-hidden bg-paper-sunk text-left"
+                >
+                  <Image
+                    src={photo.src}
+                    alt={title ?? "Photograph by Cutter Renowden"}
+                    width={photo.width}
+                    height={photo.height}
+                    placeholder="blur"
+                    blurDataURL={photo.blurDataURL}
+                    priority={index < 6}
+                    sizes="(max-width: 640px) 100vw, 40vw"
+                    className="h-full w-full object-cover transition-transform duration-[1100ms] ease-[var(--ease-gallery)] group-hover:scale-[1.02]"
+                  />
+                  {(title || photo.location) && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 bg-gradient-to-t from-black/55 via-black/20 to-transparent px-3.5 pt-10 pb-3 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="label truncate text-white/95">{title ?? photo.location}</span>
+                      {title && photo.location && (
+                        <span className="label shrink-0 text-white/75">{photo.location}</span>
+                      )}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
 
       {openIndex !== null && (
         <Lightbox
@@ -110,96 +157,5 @@ export function PhotoGallery({
         />
       )}
     </>
-  );
-}
-
-function Frame({
-  photo,
-  index,
-  width,
-  sizes,
-  onOpen,
-}: {
-  photo: Photo;
-  index: number;
-  width: string;
-  sizes: string;
-  onOpen: () => void;
-}) {
-  const title = photo.title ?? photo.collection;
-  const where = photo.location;
-
-  return (
-    <figure
-      className={width}
-      style={{ "--ratio": photo.width / photo.height } as React.CSSProperties}
-    >
-      <button
-        onClick={onOpen}
-        aria-label={`Expand ${title ?? `plate ${index + 1}`}`}
-        className="group block w-full cursor-zoom-in text-left"
-      >
-        <div className="overflow-hidden bg-paper-sunk">
-          <Image
-            src={photo.src}
-            alt={title ?? "Photograph by Cutter Renowden"}
-            width={photo.width}
-            height={photo.height}
-            placeholder="blur"
-            blurDataURL={photo.blurDataURL}
-            priority={index === 0}
-            sizes={sizes}
-            className="w-full transition-transform duration-[1400ms] ease-[var(--ease-gallery)] group-hover:scale-[1.015]"
-          />
-        </div>
-      </button>
-
-      {/* Stated, not hovered, the way every reference site captions: a plate
-          number so untitled frames still read as part of a sequence, then the
-          title if there is one, then the place off to the right. */}
-      <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <span className="label flex min-w-0 gap-4 leading-relaxed text-ink-muted">
-          <span className="shrink-0 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-          {title && <span className="min-w-0">{title}</span>}
-        </span>
-        {where && <span className="label min-w-0 text-right leading-relaxed text-ink-muted">{where}</span>}
-      </figcaption>
-    </figure>
-  );
-}
-
-/** Fades a block up as it enters, once. */
-function Reveal({ className, children }: { className?: string; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: shown ? 1 : 0,
-        transform: shown ? "none" : "translateY(18px)",
-        transition: "opacity 1.1s var(--ease-gallery), transform 1.1s var(--ease-gallery)",
-      }}
-    >
-      {children}
-    </div>
   );
 }
